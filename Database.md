@@ -66,3 +66,40 @@ exports.transferFunds = function*(fromAccountId, toAccountId, amount) {
   });
 };
 ```
+
+**Reminder**: Ensure that all of your SQL within a transaction are executing against the same client (the client yielded to you by `withTransaction`).
+
+# Reusing your db.js functions inside transactions
+
+If you have a db.js function `insertUser(uname, password)`, you will likely want to be able to use it both from within a route (where insertUser will have to grab a client from the pool) and also from within a transaction (the transaction already has a client).
+
+You basically want two function signatures for `insertUser`: 
+
+1. `insertUser(uname, password)` for use within routes
+2. `insertUser(client, uname, password)` for use within transactions and any time you already have a database client open.
+
+So far, I'm just doing this:
+
+``` javascript
+// For use inside db.js (like within a transaction) where you have a
+// db client
+function insertUser(client, uname, password) {
+  var sql = `
+    INSERT INTO users (uname, digest)
+    VALUES ($1, $2)
+    RETURNING *
+  `;
+  var digest = yield bcrypt.hash(password);
+  var result = yield client.queryPromise(sql, [uname, digest]);
+  return result.rows[0];
+}
+
+// For use outside of db.js when you don't have a db client
+exports.insertUser = function*(data) {
+  return yield withClient(function*(client) {
+    return yield insertUser(client, data);
+  });
+};
+```
+
+TODO: It'd be nicer if I had one insertUser function that executed against a database client if one was provided in the first argument or else execute against a fresh client from the pool.
