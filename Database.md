@@ -2,6 +2,8 @@
 
 The `withTransaction` function in db.js is used for transactions.
 
+It will automatically `BEGIN`, yield the client into the generator function that you give it, `COMMIT`, and `ROLLBACK` if there was a problem. If `ROLLBACK` fails, then it will remove the botched connection from the pool. 
+
 The classic example of transferring money between two bank accounts could look something like this:
 
 ``` javascript
