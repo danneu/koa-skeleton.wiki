@@ -1,3 +1,33 @@
+Database functions are located in db.js. This is also a good place to dump your queries until you decide it makes sense to begin factoring out similar queries into their own files.
+
+# Querying
+
+db.js has a simple `query` function that returns the Result object from https://github.com/brianc/node-postgres. 
+
+``` javascript
+exports.getLatestUsers = function*() {
+  var sql = 'SELECT * FROM users ORDER BY created_at DESC LIMIT 10';
+  var result = yield query(sql);
+  return result.rows;
+};
+```
+
+However, since most queries involve returning either `result.rows` or `result.rows[0]`, db.js also provides `queryMany` and `queryOne` which do it for you:
+
+``` javascript
+// Returns array of User objects
+exports.getLatestUsers = function*() {
+  var sql = 'SELECT * FROM users ORDER BY created_at DESC LIMIT 10';
+  return yield queryMany(sql);
+};
+
+// Returns one User object
+exports.getLatestUser = function*() {
+  var sql = 'SELECT * FROM users ORDER BY created_at DESC LIMIT 1';
+  return yield queryOne(sql);
+};
+```
+
 # Transactions
 
 The `withTransaction` function in db.js is used for transactions.
