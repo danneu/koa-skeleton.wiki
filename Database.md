@@ -81,6 +81,8 @@ You basically want two function signatures for `insertUser`:
 So far, I'm just doing this:
 
 ``` javascript
+// File: db.js
+
 // For use inside db.js (like within a transaction) where you have a
 // db client
 function insertUser(client, uname, password) {
