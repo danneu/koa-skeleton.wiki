@@ -53,7 +53,7 @@ exports.transferFunds = function*(fromAccountId, toAccountId, amount) {
 
   return yield withTransaction(function*(client) {
     // Update the accounts. Note: These aren't actually run in parallel nor are they
-    // pipelines (Postgres limitation).
+    // pipelined (Postgres limitation).
     let results = yield {
       fromAccountResult: client.queryPromise(updateSql, [fromAccountId, -amount]),
       toAccountResult: client.queryPromise(updateSql, [toAccountId, amount])
